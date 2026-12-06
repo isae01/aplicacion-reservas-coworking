@@ -1,0 +1,63 @@
+
+.reserva-contenedor {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.reserva-contenedor h3 {
+  margin-top: 0;
+}
+
+.reserva-contenedor form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reserva-contenedor label {
+  font-weight: 600;
+}
+
+.reserva-contenedor input {
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.reserva-contenedor button {
+  padding: 11px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reserva-contenedor button:disabled {
+  background: #999999;
+  cursor: not-allowed;
+}
+
+.reserva-resumen {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.reserva-resumen p {
+  margin: 5px 0;
+}
+
+.reserva-error {
+  color: #c62828;
+}
+
+.reserva-mensaje {
+  margin-bottom: 0;
+  font-weight: 600;
+}

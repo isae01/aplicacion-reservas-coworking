@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  ADMIN
+}
+
+enum SpaceType {
+  DESK
+  ROOM
+}
+
+enum SpaceApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Role {
+  id   Int      @id @default(autoincrement())
+  name UserRole @unique
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  roleId       Int
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  role     Role      @relation(fields: [roleId], references: [id])
+  bookings Booking[]
+
+  @@index([roleId])
+  @@map("users")
+}
+
+model Space {
+  id             Int                 @id @default(autoincrement())
+  name           String
+  description    String
+  type           SpaceType
+  capacity       Int
+  hourlyPrice    Decimal             @db.Decimal(10, 2)
+  dailyPrice     Decimal             @db.Decimal(10, 2)
+  approvalStatus SpaceApprovalStatus @default(PENDING)
+  isFeatured     Boolean             @default(false)
+
+  images         Image[]
+  bookings       Booking[]
+  spaceAmenities SpaceAmenity[]
+
+  @@map("spaces")
+}
+
+model Amenity {
+  id          Int            @id @default(autoincrement())
+  name        String         @unique
+  description String?
+
+  spaceAmenities SpaceAmenity[]
+
+  @@map("amenities")
+}
+
+model SpaceAmenity {
+  spaceId   Int
+  amenityId Int
+
+  space   Space   @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([spaceId, amenityId])
+
+  @@map("space_amenities")
+}
+
+model Image {
+  id      Int     @id @default(autoincrement())
+  spaceId Int
+  url     String
+  isCover Boolean @default(false)
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId])
+  @@map("images")
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  spaceId    Int
+  startAt    DateTime      @db.Timestamptz(3)
+  endAt      DateTime      @db.Timestamptz(3)
+  status     BookingStatus @default(PENDING)
+  totalPrice Decimal       @db.Decimal(10, 2)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+
+  user  User  @relation(fields: [userId], references: [id])
+  space Space @relation(fields: [spaceId], references: [id])
+
+  @@index([spaceId, startAt, endAt])
+  @@index([userId, startAt])
+  @@map("bookings")
+}
